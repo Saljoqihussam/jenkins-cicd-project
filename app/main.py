@@ -10,7 +10,7 @@ app = FastAPI(
 students = [
     {"id": 1, "name": "Ali", "department": "Computer Science"},
     {"id": 2, "name": "Ahmed", "department": "Software Engineering"},
-    {"id": 3, "name": "Sara", "department": "Artificial Intelligence"}
+    {"id": 3, "name": "Sara", "department": "Artificial Intelligence"},
     {"id": 4, "name": "Hussam", "department": "DevOps"}
 ]
 
