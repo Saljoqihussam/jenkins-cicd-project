@@ -1,4 +1,5 @@
-fastapi
-uvicorn
-pytest
-httpx
+# Python packages our app and tests need (installed with: pip install -r requirements.txt)
+fastapi   # the framework our API is built with
+uvicorn   # the web server that runs the FastAPI app
+pytest    # runs our automated tests
+httpx     # used by FastAPI's TestClient to send requests in the tests

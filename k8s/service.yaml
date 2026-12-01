@@ -1,3 +1,13 @@
+# ============================================================
+# Kubernetes Service for the Student Management API
+# ------------------------------------------------------------
+# Pods run hidden inside Kubernetes and can be replaced at any
+# time. A Service gives them ONE fixed address and shares the
+# visitors between the 2 pods.
+# Type NodePort opens a port on our laptop, so we can open the
+# app in the browser at http://localhost:30080
+# ============================================================
+
 apiVersion: v1
 kind: Service
 metadata:
@@ -5,10 +15,10 @@ metadata:
   labels:
     app: student-api
 spec:
-  type: NodePort
+  type: NodePort               # make the app reachable from outside Kubernetes
   selector:
-    app: student-api
+    app: student-api           # send traffic to the pods with this label
   ports:
-    - port: 80
-      targetPort: 8000
-      nodePort: 30080
+    - port: 80                 # the Service's own port inside Kubernetes
+      targetPort: 8000         # the port the app listens on inside each pod
+      nodePort: 30080          # the port we open in the browser (localhost:30080)

@@ -1,42 +1,57 @@
+# ============================================================
+# Kubernetes Deployment for the Student Management API
+# ------------------------------------------------------------
+# A Deployment tells Kubernetes WHAT to run and HOW MANY copies.
+# Kubernetes then keeps it that way all the time: if a copy
+# crashes or is deleted, it starts a new one by itself.
+# Jenkins applies this file in stage 5 (Deploy).
+# ============================================================
+
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: student-api
+  name: student-api            # the name of this deployment
   labels:
     app: student-api
 spec:
-  replicas: 2
+  replicas: 2                  # run 2 copies (pods) of the app at the same time
   selector:
     matchLabels:
-      app: student-api
-  template:
+      app: student-api         # this deployment manages pods with this label
+  template:                    # the "template" for each pod
     metadata:
       labels:
         app: student-api
     spec:
       containers:
         - name: student-api
-          # Jenkins replaces ":latest" with ":<BUILD_NUMBER>" at deploy time
+          # The image to run, from Docker Hub.
+          # Jenkins replaces ":latest" with ":<BUILD_NUMBER>" at deploy time,
+          # so every build runs its own exact version.
           image: hussam160803/jenkins-cicd-api:latest
-          imagePullPolicy: Always
+          imagePullPolicy: Always      # always download the image from Docker Hub
           ports:
-            - containerPort: 8000
+            - containerPort: 8000      # the app listens on port 8000 inside the pod
+          # Readiness check: do not send visitors to a pod until /health answers.
+          # Used during rolling updates, so new pods only get traffic when ready.
           readinessProbe:
             httpGet:
               path: /health
               port: 8000
-            initialDelaySeconds: 5
-            periodSeconds: 5
+            initialDelaySeconds: 5     # wait 5 seconds after start before checking
+            periodSeconds: 5           # then check every 5 seconds
+          # Liveness check: if /health stops answering, restart the pod.
           livenessProbe:
             httpGet:
               path: /health
               port: 8000
             initialDelaySeconds: 10
             periodSeconds: 10
+          # Limits so the app cannot use too much of the laptop's CPU and memory
           resources:
-            requests:
-              cpu: "50m"
+            requests:                  # the minimum each pod asks for
+              cpu: "50m"               # 50m = 5% of one CPU core
               memory: "64Mi"
-            limits:
+            limits:                    # the maximum each pod may use
               cpu: "250m"
               memory: "256Mi"

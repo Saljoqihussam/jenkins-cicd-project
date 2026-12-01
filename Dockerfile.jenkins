@@ -1,7 +1,22 @@
+# ============================================================
+# Dockerfile for our own Jenkins image
+# ------------------------------------------------------------
+# Jenkins itself runs inside a Docker container. The official
+# Jenkins image does not have Docker or kubectl, so we add them:
+#   - Docker CLI -> so Jenkins can build and push our app image
+#   - kubectl    -> so Jenkins can deploy to Kubernetes
+# Build it with:
+#   docker build -t jenkins-cicd -f Dockerfile.jenkins .
+# ============================================================
+
+# Start from the official Jenkins image (long-term support, Java 21)
 FROM jenkins/jenkins:lts-jdk21
 
+# Switch to the admin user so we are allowed to install software
 USER root
 
+# Install Python tools, the Docker command-line tool and curl,
+# then clean up the package lists to keep the image smaller
 RUN apt-get update && \
     apt-get install -y \
     python3 \
@@ -12,10 +27,13 @@ RUN apt-get update && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
 
-# Install kubectl (needed for the "Deploy to Kubernetes" stage)
+# Install kubectl (needed for the "Deploy to Kubernetes" stage).
+# It finds the computer type (amd64/arm64) and the latest stable
+# version, downloads kubectl and makes it runnable.
 RUN ARCH="$(dpkg --print-architecture)" && \
     KVER="$(curl -fsSL https://dl.k8s.io/release/stable.txt)" && \
     curl -fsSL -o /usr/local/bin/kubectl "https://dl.k8s.io/release/${KVER}/bin/linux/${ARCH}/kubectl" && \
     chmod +x /usr/local/bin/kubectl
 
+# Switch back to the normal "jenkins" user for safety
 USER jenkins
